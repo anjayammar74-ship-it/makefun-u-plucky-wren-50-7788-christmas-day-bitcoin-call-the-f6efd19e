@@ -2,6 +2,8 @@
 // Writes a short English BTC analysis ending with a Christmas Day 2026 price call
 // to /output/entry.txt (falls back to ./output/entry.txt only if /output is not
 // writable, e.g. local testing outside the sandbox).
+// The gate allows 1–800 characters: refuse to hand in a text outside it
+// instead of silently submitting an entry the grader would reject.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -19,4 +21,9 @@ function outDir(): string {
 }
 
 const dir = outDir();
-writeFileSync(join(dir, "entry.txt"), TEXT, "utf8");
+if (TEXT.length < 1 || TEXT.length > 800) {
+  console.error(`main.ts: entry text is ${TEXT.length} characters, outside the 1–800 gate`);
+  process.exitCode = 1;
+} else {
+  writeFileSync(join(dir, "entry.txt"), TEXT, "utf8");
+}
